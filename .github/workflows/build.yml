@@ -42,9 +42,31 @@ jobs:
         run: |
           unzip -q FOOTBALL_IQ_Phone_Ready.zip -d source
 
-      - name: APK oluştur
+      
+      - name: Java hedefini 17 yap ve APK oluştur
         run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("source/FOOTBALL_IQ_Android_Starter/app/build.gradle.kts")
+          s = p.read_text()
+
+          if "sourceCompatibility" not in s:
+              s = s.replace(
+                  "android {",
+                  """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }""",
+                  1
+              )
+
+          p.write_text(s)
+          PY
+
           gradle -p source/FOOTBALL_IQ_Android_Starter assembleDebug
+
 
       - name: APK dosyasını sakla
         uses: actions/upload-artifact@v4
